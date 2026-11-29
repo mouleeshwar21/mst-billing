@@ -1,0 +1,6 @@
+{
+  "name": "MST Billing",
+  "description": "Complete APMC Mango Mandi Billing, Lot Tracking, and Financial Ledger web and desktop application for Sri Manjunathaswamy Traders (MST), Srinivasapur APMC Yard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

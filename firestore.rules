@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidFarmer(data) {
+      return data.keys().hasAll(['id', 'accountNumber', 'name', 'village', 'mobile']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.accountNumber is string && data.accountNumber.size() <= 32 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.village is string && data.village.size() <= 120 &&
+        data.mobile is string && data.mobile.size() <= 20;
+    }
+
+    function isValidBuyer(data) {
+      return data.keys().hasAll(['id', 'buyerCode', 'name', 'location', 'mobile']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.buyerCode is string && data.buyerCode.size() <= 32 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('partnerRole' in data) || data.partnerRole in ['buyer', 'mandi_supplier', 'both']) &&
+        data.location is string && data.location.size() <= 120 &&
+        data.mobile is string && data.mobile.size() <= 20;
+    }
+
+    function isValidInwardLot(data) {
+      return data.keys().hasAll(['id', 'lotNumber', 'barcode', 'date', 'farmerName', 'variety', 'totalWeightKg', 'status']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.lotNumber is string && data.lotNumber.size() <= 32 &&
+        data.barcode is string && data.barcode.size() <= 64 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.farmerName is string && data.farmerName.size() <= 120 &&
+        data.variety is string && data.variety.size() <= 80 &&
+        data.totalWeightKg is number && data.totalWeightKg >= 0 &&
+        data.status in ['Arrived', 'Billed'];
+    }
+
+    function isValidFarmerBill(data) {
+      return data.keys().hasAll(['id', 'billNumber', 'date', 'farmerId', 'farmerName', 'grossAmount', 'netPayable', 'paymentStatus']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.billNumber is string && data.billNumber.size() <= 40 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.farmerId is string && data.farmerId.size() <= 128 &&
+        data.farmerName is string && data.farmerName.size() <= 120 &&
+        (!('items' in data) || (data.items is list && data.items.size() <= 100)) &&
+        data.grossAmount is number &&
+        data.netPayable is number &&
+        data.paymentStatus in ['Paid', 'Partial', 'Unpaid'];
+    }
+
+    function isValidBuyerBill(data) {
+      return data.keys().hasAll(['id', 'invoiceNumber', 'date', 'buyerId', 'buyerName', 'netAmount', 'balanceDue', 'paymentStatus']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.invoiceNumber is string && data.invoiceNumber.size() <= 40 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.buyerId is string && data.buyerId.size() <= 128 &&
+        data.buyerName is string && data.buyerName.size() <= 120 &&
+        (!('items' in data) || (data.items is list && data.items.size() <= 100)) &&
+        data.netAmount is number &&
+        data.balanceDue is number &&
+        data.paymentStatus in ['Paid', 'Partial', 'Unpaid'];
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'date', 'partyType', 'partyId', 'partyName', 'type', 'credit', 'debit']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.partyType in ['farmer', 'buyer'] &&
+        data.partyId is string && data.partyId.size() <= 128 &&
+        data.partyName is string && data.partyName.size() <= 120 &&
+        data.type is string && data.type.size() <= 64 &&
+        data.credit is number &&
+        data.debit is number;
+    }
+
+    function isValidSeason(data) {
+      return data.keys().hasAll(['id', 'name', 'year', 'isActive']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.name is string && data.name.size() <= 80 &&
+        data.year is number &&
+        data.isActive is bool;
+    }
+
+    function isValidRate(data) {
+      return data.keys().hasAll(['id', 'variety', 'ratePerKg']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.variety is string && data.variety.size() <= 80 &&
+        data.ratePerKg is number && data.ratePerKg >= 0;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['id', 'name', 'role']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.name is string && data.name.size() <= 120 &&
+        data.role in ['owner', 'office'] &&
+        (!('passwordSalt' in data) || (data.passwordSalt is string && data.passwordSalt.size() <= 64)) &&
+        (!('passwordHash' in data) || (data.passwordHash is string && data.passwordHash.size() <= 256));
+    }
+
+    function noPlaintextPasswordWritten() {
+      return (resource == null && !incoming().keys().hasAny(['password'])) ||
+        (resource != null &&
+          !incoming().diff(resource.data).addedKeys().hasAny(['password']) &&
+          !incoming().diff(resource.data).changedKeys().hasAny(['password']));
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'action', 'module', 'summary', 'userRole', 'userName']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.timestamp is string && data.timestamp.size() <= 64 &&
+        data.action is string && data.action.size() <= 64 &&
+        data.module is string && data.module.size() <= 64 &&
+        data.summary is string && data.summary.size() <= 300 &&
+        data.userRole is string && data.userRole.size() <= 40 &&
+        data.userName is string && data.userName.size() <= 120;
+    }
+
+    function isValidTollEntry(data) {
+      return data.keys().hasAll(['id', 'tollNumber', 'date', 'farmerName', 'buyerName', 'variety', 'quantityKg', 'referenceRatePerKg']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.tollNumber is string && data.tollNumber.size() <= 32 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.farmerName is string && data.farmerName.size() <= 120 &&
+        data.buyerName is string && data.buyerName.size() <= 120 &&
+        data.variety is string && data.variety.size() <= 80 &&
+        data.quantityKg is number && data.quantityKg >= 0 &&
+        data.referenceRatePerKg is number && data.referenceRatePerKg >= 0;
+    }
+
+    function isValidMandiPurchase(data) {
+      return data.keys().hasAll(['id', 'purchaseNumber', 'date', 'supplierBuyerId', 'supplierName', 'netPurchaseAmount', 'balancePayable', 'paymentStatus']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.purchaseNumber is string && data.purchaseNumber.size() <= 40 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.supplierBuyerId is string && data.supplierBuyerId.size() <= 128 &&
+        data.supplierName is string && data.supplierName.size() <= 120 &&
+        (!('items' in data) || (data.items is list && data.items.size() <= 100)) &&
+        data.netPurchaseAmount is number && data.netPurchaseAmount >= 0 &&
+        data.balancePayable is number && data.balancePayable >= 0 &&
+        data.paymentStatus in ['Paid', 'Partial', 'Unpaid'];
+    }
+
+    function isValidOwnVehicleExport(data) {
+      return data.keys().hasAll(['id', 'loadNumber', 'dispatchDate', 'vehicleNumber', 'destinationMarket', 'totalLandedCost', 'netExportRealization', 'status']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.loadNumber is string && data.loadNumber.size() <= 40 &&
+        data.dispatchDate is string && data.dispatchDate.size() <= 32 &&
+        data.vehicleNumber is string && data.vehicleNumber.size() <= 40 &&
+        data.destinationMarket is string && data.destinationMarket.size() <= 120 &&
+        (!('cargoItems' in data) || (data.cargoItems is list && data.cargoItems.size() <= 150)) &&
+        data.totalLandedCost is number && data.totalLandedCost >= 0 &&
+        data.netExportRealization is number && data.netExportRealization >= 0 &&
+        data.status in ['Loading', 'In Transit', 'Sold / Realized', 'Closed'];
+    }
+
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    match /farmers/{farmerId} {
+      allow get: if isValidId(farmerId);
+      allow list: if true;
+      allow create, update: if isValidId(farmerId) && isValidFarmer(incoming());
+      allow delete: if isValidId(farmerId);
+    }
+
+    match /buyers/{buyerId} {
+      allow get: if isValidId(buyerId);
+      allow list: if true;
+      allow create, update: if isValidId(buyerId) && isValidBuyer(incoming());
+      allow delete: if isValidId(buyerId);
+    }
+
+    match /inward_lots/{lotId} {
+      allow get: if isValidId(lotId);
+      allow list: if true;
+      allow create, update: if isValidId(lotId) && isValidInwardLot(incoming());
+      allow delete: if isValidId(lotId);
+    }
+
+    match /toll_entries/{tollId} {
+      allow get: if isValidId(tollId);
+      allow list: if true;
+      allow create, update: if isValidId(tollId) && isValidTollEntry(incoming());
+      allow delete: if isValidId(tollId);
+    }
+
+    match /farmer_bills/{billId} {
+      allow get: if isValidId(billId);
+      allow list: if true;
+      allow create, update: if isValidId(billId) && isValidFarmerBill(incoming());
+      allow delete: if isValidId(billId);
+    }
+
+    match /buyer_bills/{billId} {
+      allow get: if isValidId(billId);
+      allow list: if true;
+      allow create, update: if isValidId(billId) && isValidBuyerBill(incoming());
+      allow delete: if isValidId(billId);
+    }
+
+    match /transactions/{txId} {
+      allow get: if isValidId(txId);
+      allow list: if true;
+      allow create, update: if isValidId(txId) && isValidTransaction(incoming());
+      allow delete: if isValidId(txId);
+    }
+
+    match /seasons/{seasonId} {
+      allow get: if isValidId(seasonId);
+      allow list: if true;
+      allow create, update: if isValidId(seasonId) && isValidSeason(incoming());
+      allow delete: if isValidId(seasonId);
+    }
+
+    match /rates/{rateId} {
+      allow get: if isValidId(rateId);
+      allow list: if true;
+      allow create, update: if isValidId(rateId) && isValidRate(incoming());
+      allow delete: if isValidId(rateId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create, update: if isValidId(userId) && isValidUserProfile(incoming()) && noPlaintextPasswordWritten();
+      allow delete: if isValidId(userId);
+    }
+
+    match /activity_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if true;
+      allow create, update: if isValidId(logId) && isValidActivityLog(incoming());
+      allow delete: if isValidId(logId);
+    }
+
+    match /mandi_purchases/{purchaseId} {
+      allow get: if isValidId(purchaseId);
+      allow list: if true;
+      allow create, update: if isValidId(purchaseId) && isValidMandiPurchase(incoming());
+      allow delete: if isValidId(purchaseId);
+    }
+
+    match /own_vehicle_exports/{exportId} {
+      allow get: if isValidId(exportId);
+      allow list: if true;
+      allow create, update: if isValidId(exportId) && isValidOwnVehicleExport(incoming());
+      allow delete: if isValidId(exportId);
+    }
+  }
+}
