@@ -6,11 +6,11 @@ services:
     region: singapore
     buildCommand: npm install --legacy-peer-deps && npm run build
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: 22.14.0
+        value: 20
       - key: PORT
         value: 10000
-    healthCheckPath: /api/health
