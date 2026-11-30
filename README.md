@@ -19,36 +19,6 @@
 
 ---
 
-## 🚀 Live Hosting & Deployment
-
-This repository is pre-configured for 1-click deployment on **Render**, **Vercel**, or **Netlify**.
-
-### Option 1: Deploy on Render (Recommended for Full-Stack)
-Render natively runs the Node.js Express server (`server.ts` / `dist/server.cjs`) alongside the static SPA frontend:
-1. Go to [Render Dashboard](https://dashboard.render.com).
-2. Click **New +** → **Blueprint** (or **Web Service**).
-3. Connect your GitHub repository: `mouleeshwar21/mst-billing`.
-4. Render automatically detects [`render.yaml`](./render.yaml).
-5. Click **Apply** / **Deploy Web Service**.
-6. Your live instance will be available at: `https://mst-billing.onrender.com`.
-
-### Option 2: Deploy on Vercel
-1. Go to [Vercel Dashboard](https://vercel.com/new).
-2. Import `mouleeshwar21/mst-billing`.
-3. Framework Preset: **Vite**.
-4. Root Directory: `./`.
-5. Build Command: `npm run build`.
-6. Output Directory: `dist`.
-7. Click **Deploy**. SPA routing is pre-configured via [`vercel.json`](./vercel.json).
-
-### Option 3: Deploy on Netlify
-1. Go to [Netlify Dashboard](https://app.netlify.com).
-2. Click **Add new site** → **Import an existing project** → Connect GitHub.
-3. Select `mouleeshwar21/mst-billing`.
-4. Netlify will auto-detect [`netlify.toml`](./netlify.toml) and [`public/_redirects`](./public/_redirects).
-5. Click **Deploy mst-billing**.
-
----
 
 ## 💻 Local Development
 
