@@ -61,6 +61,8 @@ export const ContactsCrmView: React.FC = () => {
   const [buyerCode, setBuyerCode] = useState<string>('');
   const [buyerName, setBuyerName] = useState<string>('');
   const [buyerCompany, setBuyerCompany] = useState<string>('');
+  const [buyerMandiName, setBuyerMandiName] = useState<string>('');
+  const [buyerMandiMobile, setBuyerMandiMobile] = useState<string>('');
   const [buyerLocation, setBuyerLocation] = useState<string>('');
   const [buyerMobile, setBuyerMobile] = useState<string>('');
   const [buyerVehicle, setBuyerVehicle] = useState<string>('');
@@ -268,6 +270,8 @@ export const ContactsCrmView: React.FC = () => {
     setBuyerCode(suggestedBuyerCode);
     setBuyerName('');
     setBuyerCompany('');
+    setBuyerMandiName('');
+    setBuyerMandiMobile('');
     setBuyerLocation('Bengaluru');
     setBuyerMobile('');
     setBuyerVehicle('');
@@ -282,6 +286,8 @@ export const ContactsCrmView: React.FC = () => {
     setBuyerCode(buyer.buyerCode);
     setBuyerName(buyer.name);
     setBuyerCompany(buyer.companyName || '');
+    setBuyerMandiName(buyer.mandiName || '');
+    setBuyerMandiMobile(buyer.mandiMobile || '');
     setBuyerLocation(buyer.location);
     setBuyerMobile(buyer.mobile === 'N/A' ? '' : buyer.mobile);
     setBuyerVehicle(buyer.vehicleNumber || '');
@@ -307,6 +313,8 @@ export const ContactsCrmView: React.FC = () => {
         buyerCode: cleanCode,
         name: buyerName.trim(),
         ...(buyerCompany.trim() ? { companyName: buyerCompany.trim() } : {}),
+        ...(buyerMandiName.trim() ? { mandiName: buyerMandiName.trim() } : {}),
+        ...(buyerMandiMobile.trim() ? { mandiMobile: buyerMandiMobile.trim() } : {}),
         partnerRole: buyerPartnerRole,
         location: buyerLocation.trim() || 'APMC Market',
         mobile: buyerMobile.trim() || 'N/A',
@@ -764,6 +772,12 @@ export const ContactsCrmView: React.FC = () => {
                           </td>
                           <td className="py-3 px-4">
                             <div className="font-bold text-slate-900 dark:text-slate-100">{buyer.name}</div>
+                            {buyer.mandiName && (
+                              <div className="text-[11px] font-semibold text-sky-700 dark:text-sky-400">🏪 {buyer.mandiName}</div>
+                            )}
+                            {buyer.mandiMobile && (
+                              <div className="text-[11px] font-mono text-sky-600 dark:text-sky-400">📞 {buyer.mandiMobile}</div>
+                            )}
                             {buyer.companyName && (
                               <div className="text-[11px] text-slate-500 dark:text-slate-400">{buyer.companyName}</div>
                             )}
@@ -1156,6 +1170,57 @@ export const ContactsCrmView: React.FC = () => {
                     />
                   </div>
                 </div>
+
+                {/* Mandi-specific identification — visible only when Has Mandi */}
+                {(buyerPartnerRole === 'both' || buyerPartnerRole === 'mandi_supplier') && (
+                  <div className="space-y-3 p-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl">
+                    <p className="text-[11px] font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+                      <span className="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
+                      Mandi Identification (ಮಂಡಿ ವಿವರ — avoids confusion in dropdowns)
+                    </p>
+                    <div>
+                      <label className="block text-xs font-semibold text-sky-800 dark:text-sky-300 mb-1">
+                        Mandi / Firm Name (ಮಂಡಿ / ಅಂಗಡಿ ಹೆಸರು) *
+                      </label>
+                      <input
+                        type="text"
+                        value={buyerMandiName}
+                        onChange={(e) => setBuyerMandiName(e.target.value)}
+                        placeholder="e.g. Sri Ramakrishna Mango Traders, APMC Chintamani"
+                        className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-slate-100"
+                      />
+                      <p className="text-[10px] text-sky-600 dark:text-sky-400 mt-1">
+                        This name appears in all billing dropdowns to distinguish this mandi
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-sky-800 dark:text-sky-300 mb-1">
+                          Mandi Owner / Contact Mobile
+                        </label>
+                        <input
+                          type="text"
+                          value={buyerMandiMobile}
+                          onChange={(e) => setBuyerMandiMobile(e.target.value)}
+                          placeholder="Owner / Manager Mobile No."
+                          className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 rounded-lg text-xs font-mono text-slate-900 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-sky-800 dark:text-sky-300 mb-1">
+                          Company / Registered Firm (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={buyerCompany}
+                          onChange={(e) => setBuyerCompany(e.target.value)}
+                          placeholder="e.g. R K Fruit Traders Pvt Ltd"
+                          className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 rounded-lg text-xs text-slate-900 dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-end gap-2.5">
                   <button

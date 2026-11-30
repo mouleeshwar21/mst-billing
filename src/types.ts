@@ -53,6 +53,10 @@ export interface Buyer {
   buyerCode: string; // e.g., B-01
   name: string;
   companyName?: string;
+  /** Mandi firm / shop name — shown in dropdowns for two-way / mandi_supplier parties */
+  mandiName?: string;
+  /** Primary contact number of the mandi owner (separate from vehicle/driver mobile) */
+  mandiMobile?: string;
   partnerRole?: PartnerRole;
   location: string;
   mobile: string;

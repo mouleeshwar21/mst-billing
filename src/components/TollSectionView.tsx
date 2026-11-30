@@ -1135,6 +1135,8 @@ export const TollSectionView: React.FC<TollSectionViewProps> = ({ onNavigate }) 
                 {buyers.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.buyerCode} · {b.name}
+                    {b.mandiName ? ` — ${b.mandiName}` : ''}
+                    {b.mandiMobile ? ` | 📞 ${b.mandiMobile}` : b.mobile && b.mobile !== 'N/A' ? ` | ${b.mobile}` : ''}
                   </option>
                 ))}
               </select>
@@ -1865,6 +1867,8 @@ export const TollSectionView: React.FC<TollSectionViewProps> = ({ onNavigate }) 
               {buyers.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.buyerCode} — {b.name}
+                  {b.mandiName ? ` — ${b.mandiName}` : ''}
+                  {b.mandiMobile ? ` | 📞 ${b.mandiMobile}` : b.mobile && b.mobile !== 'N/A' ? ` | ${b.mobile}` : ''}
                 </option>
               ))}
             </select>

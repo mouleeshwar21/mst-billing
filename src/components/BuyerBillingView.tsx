@@ -1055,16 +1055,21 @@ export const BuyerBillingView: React.FC<BuyerBillingViewProps> = ({
                 {dropdownAccounts.map((b) => {
                   const hasMandi =
                     b.partnerRole === 'both' || b.partnerRole === 'mandi_supplier';
-                  const tag =
-                    b.partnerRole === 'both'
-                      ? ' [Buyer + Mandi]'
-                      : b.partnerRole === 'mandi_supplier'
-                      ? ' [Mandi]'
-                      : '';
+                  const mandiLabel = b.mandiName
+                    ? ` — ${b.mandiName}`
+                    : b.partnerRole === 'both'
+                    ? ' [Buyer+Mandi]'
+                    : b.partnerRole === 'mandi_supplier'
+                    ? ' [Mandi]'
+                    : '';
+                  const contactPart = b.mandiMobile
+                    ? ` | 📞 ${b.mandiMobile}`
+                    : b.mobile && b.mobile !== 'N/A'
+                    ? ` | ${b.mobile}`
+                    : '';
                   return (
                     <option key={b.id} value={b.id}>
-                      {b.buyerCode} · {b.name} ({b.location})
-                      {hasMandi ? tag : ''}
+                      {b.buyerCode} · {b.name} ({b.location}){hasMandi ? mandiLabel : ''}{contactPart}
                     </option>
                   );
                 })}

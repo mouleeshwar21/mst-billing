@@ -240,6 +240,8 @@ CREATE TABLE buyers (
   buyer_code TEXT NOT NULL,
   name TEXT NOT NULL,
   company_name TEXT,
+  mandi_name TEXT,
+  mandi_mobile TEXT,
   location TEXT NOT NULL,
   mobile TEXT NOT NULL,
   vehicle_number TEXT NOT NULL,
@@ -695,8 +697,8 @@ export function buildMandiSqlDatabase(
     farmerStmt.free();
 
     const buyerStmt = db.prepare(
-      `INSERT OR REPLACE INTO buyers (id, buyer_code, name, company_name, location, mobile, vehicle_number, opening_deposit, season_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT OR REPLACE INTO buyers (id, buyer_code, name, company_name, mandi_name, mandi_mobile, location, mobile, vehicle_number, opening_deposit, season_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
     input.buyers.forEach((b) => {
       buyerStmt.run([
@@ -704,6 +706,8 @@ export function buildMandiSqlDatabase(
         b.buyerCode || '',
         b.name || '',
         b.companyName ?? null,
+        b.mandiName ?? null,
+        b.mandiMobile ?? null,
         b.location || 'APMC Market',
         b.mobile || '',
         b.vehicleNumber || '',
@@ -1596,11 +1600,13 @@ export function downloadPortableSqlDump(input: RelationalAnalyticsInput, filenam
 
   input.buyers.forEach((b) => {
     lines.push(
-      `INSERT INTO buyers (id, buyer_code, name, company_name, location, mobile, vehicle_number, opening_deposit, season_id, created_at, updated_at) VALUES (${[
+      `INSERT INTO buyers (id, buyer_code, name, company_name, mandi_name, mandi_mobile, location, mobile, vehicle_number, opening_deposit, season_id, created_at, updated_at) VALUES (${[
         b.id,
         b.buyerCode,
         b.name,
         b.companyName ?? null,
+        b.mandiName ?? null,
+        b.mandiMobile ?? null,
         b.location,
         b.mobile,
         b.vehicleNumber,
