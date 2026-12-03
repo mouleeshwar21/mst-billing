@@ -26,6 +26,7 @@ export const LoginScreen: React.FC = () => {
   const [isVerified, setIsVerified] = useState<boolean>(false);
   const [verifiedLabel, setVerifiedLabel] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [bgSrc, setBgSrc] = useState<string>(loginMangoOrchardBg);
 
   const passwordInputRef = useRef<HTMLInputElement>(null);
 
@@ -78,11 +79,15 @@ export const LoginScreen: React.FC = () => {
   return (
     <div className="relative min-h-screen text-white flex flex-col justify-between p-4 md:p-8 overflow-hidden select-none">
       {/* Full-Bleed Sun-Drenched Mango Orchard Background */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-br from-[#102b24] via-[#1c4231] to-[#3b1b0a]">
         <img
-          src={loginMangoOrchardBg}
+          src={bgSrc}
           alt="Sun-drenched mango orchard in Srinivasapur during peak summer harvest"
-          referrerPolicy="no-referrer"
+          onError={() => {
+            if (bgSrc !== '/assets/images/login_mango_orchard_1795754609265.jpg') {
+              setBgSrc('/assets/images/login_mango_orchard_1795754609265.jpg');
+            }
+          }}
           className="w-full h-full object-cover object-center scale-[1.03] transition-transform duration-1000"
         />
         <div

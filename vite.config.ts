@@ -18,6 +18,9 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'assets/aistudio/LOGO_updtd_334af7a0.jpeg',
+          'assets/aistudio/watermark_3d5be2f0.jpeg',
+          'assets/images/login_mango_orchard_1795754609265.jpg',
         ],
         manifest: {
           id: '/',
@@ -53,7 +56,7 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpeg,woff,woff2,wasm}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2,wasm}'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
